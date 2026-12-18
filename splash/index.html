@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coco</title>
+<style>
+  body {margin:0; height:100vh; display:grid; place-items:center; color:#ecf7ff;
+        background:radial-gradient(ellipse at top,#254e67,#0b1c2d 75%);
+        font:16px "Microsoft YaHei UI",sans-serif; text-align:center}
+  h1 {font:600 76px "Segoe UI",sans-serif; letter-spacing:.05em; margin:0}
+  p {color:#bbdce5}
+  button {background:none; border:1px solid #7095ad; padding:8px 22px;
+          border-radius:40px; color:inherit; margin-top:20px; cursor:pointer}
+  @media(prefers-reduced-motion:no-preference){main{animation:arrive .5s ease-out}
+    @keyframes arrive{from{opacity:0;transform:translateY(10px)}}}
+</style>
+<main><h1>Coco</h1><p>桌面助手已就绪</p><button>进入桌面</button></main>
+<script>
+  let sent = false;
+  function finish() {
+    if (sent) return;
+    sent = true;
+    fetch("/done", {cache:"no-store"}).catch(() => {sent = false;});
+  }
+  window.addEventListener("keydown", e => {if (e.key === "Escape" || e.key === "Enter") finish();});
+  window.addEventListener("click", finish);
+  setTimeout(finish, 1300);
+</script>
+</html>

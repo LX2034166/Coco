@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121719">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Coco · 我的电脑助手</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/192.png">
+  <link rel="apple-touch-icon" href="/icons/192.png">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+  <script src="/growth.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Coco 首页"><img src="/icons/192.png" alt=""><span>Coco<span class="brand-dot">.</span></span></a>
+      <button class="install-button" id="install">＋ 安装到桌面</button>
+    </header>
+    <main>
+      <section id="pair-view" class="pair-view">
+        <div class="eyebrow">YOUR PERSONAL CONNECTION</div>
+        <h1>电脑上的 Coco，<br>现在随身带着。</h1>
+        <p class="intro">发送一句话，让熟悉的助手<br>继续为你处理电脑上的事。</p>
+        <div class="pair-card">
+          <div class="card-heading"><span class="small-mark">↗</span><h2>连接你的电脑</h2></div>
+          <p>在电脑 Coco 的「设置 → 手机连接」<br>生成配对码，输入下方即可连接。</p>
+          <form id="pair-form">
+            <label for="pair-code">八位配对码 <span>5 分钟内有效 · 仅使用一次</span></label>
+            <input id="pair-code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder="· · · · · · · ·" required>
+            <button class="primary" type="submit" id="pair-submit">连接 Coco <span>↗</span></button>
+          </form>
+          <p class="inline-error" id="pair-error" role="alert"></p>
+        </div>
+        <div class="privacy-note"><span>◇</span> 私有连接 · 由你授权 · 随时可撤销</div>
+      </section>
+
+      <section id="connected-view" hidden>
+        <div class="connection-strip"><span class="status-dot" id="status-dot"></span><span id="connection-text">正在连接电脑…</span><span class="strip-tail" id="task-state">待命</span></div>
+        <section class="page" id="page-chat">
+          <div class="chat-heading"><span id="chat-title">和 Coco 对话</span><button id="return-current" hidden>回到当前对话</button><button id="chat-abort" data-action="abort" class="danger-text" hidden>中断任务</button></div>
+          <div id="chat-scroll" class="chat-scroll">
+          <button id="older-messages" class="text-button" hidden>查看更早的消息</button>
+          <div id="messages" class="messages" aria-live="polite"></div>
+          <div class="welcome" id="welcome">
+            <div class="orbit" aria-hidden="true"><span>c.</span><i></i></div>
+            <div class="eyebrow">COCO IS HERE</div>
+            <h1>你好，<br>有什么交给我？</h1>
+            <p>电脑那端的事，在这里接着聊。</p>
+            <div class="suggestions"><button data-message="今天有哪些提醒和待办？">看看今天的安排 <span>↗</span></button><button data-action="start_recording">帮我开始录屏 <span>↗</span></button></div>
+          </div>
+          </div>
+          <div class="composer-wrap">
+            <div class="hold-controls"><label><input id="hold-enabled" type="checkbox"> 等我说完</label><button id="hold-finish" type="button" hidden>发完了，回复</button></div>
+            <details id="held-panel" class="held-panel" hidden><summary id="held-count">已暂存0条</summary><div id="held-items"></div></details>
+            <div id="question-box" class="question-box" hidden></div>
+            <form id="answer-form" class="question-answer" hidden><label class="sr-only" for="answer">回答当前问题</label><input id="answer" maxlength="8000" placeholder="在这里回答，原草稿会保留"><button type="submit">回答</button></form>
+            <div id="audio-panel" class="audio-panel" hidden><div class="audio-heading"><span id="audio-status" role="status">Coco 正在准备朗读</span><button id="stop-reading">停止朗读</button></div><audio id="phone-audio" controls preload="none"></audio></div>
+            <form id="message-form" class="composer">
+              <button type="button" id="voice-toggle" class="voice-toggle" aria-label="切换语音输入">◉</button>
+              <label class="sr-only" for="message">发消息给 Coco</label>
+              <textarea id="message" rows="1" maxlength="8000" placeholder="说说你想做什么…"></textarea>
+              <button type="button" id="hold-to-talk" hidden>按住说话 · 松开发送</button>
+              <button type="submit" id="send" aria-label="发送消息">↑</button>
+            </form>
+            <div id="voice-state" class="voice-state" hidden><span id="voice-status" role="status"></span><button id="cancel-voice" type="button">取消</button></div>
+            <p class="composer-note" id="composer-note">记忆与电脑共用 <span>·</span> 电脑需保持开机联网</p>
+          </div>
+        </section>
+
+        <section class="page control-page" id="page-history" hidden>
+          <div class="eyebrow">PICK UP WHERE WE LEFT OFF</div><div class="section-title"><h1>我们的对话</h1><button id="refresh-history">刷新 ↻</button></div>
+          <p class="intro">手机和电脑聊过的，都在这里。<br>打开查看，发消息就能接着聊。</p>
+          <div id="history-list" class="history-list"></div><button id="more-history" class="text-button" hidden>加载更多对话</button>
+        </section>
+
+        <section class="page control-page" id="page-learning" hidden>
+          <div class="eyebrow">GETTING TO KNOW YOU</div><h1>记忆与学习</h1><p class="intro">明确偏好会记住，拿不准的先问你。<br>和电脑上的 Coco 共用同一份记忆。</p>
+          <label class="learning-switch"><input type="checkbox" id="learning-enabled">允许从明确反馈中学习</label>
+          <div class="section-title"><h2>偏好与待确认建议</h2><button id="refresh-learning">刷新 ↻</button></div><div id="learning-list"></div>
+          <details class="interaction-card" id="personal-memory-panel"><summary>个人记忆库 · 生活与相关的人</summary>
+            <p>本地保存与检索；选中的相关片段会交给当前聊天模型。原话是过去说过的话，不自动变成长期事实。</p>
+            <div id="personal-memory-options"></div><p id="personal-memory-status" role="status"></p>
+            <form id="personal-memory-search"><label class="sr-only" for="personal-query">搜索个人记忆</label><input id="personal-query" maxlength="200" placeholder="人物、经历或想找的内容"><select id="personal-filter"><option value="">全部记录</option><option value="active">已确认</option><option value="pending">待确认建议</option><option value="episode">生活原话</option><option value="superseded">旧版事实</option><option value="archived">已归档</option><option value="rejected">已拒绝</option></select><button type="submit">查记录</button><button id="personal-semantic" type="button">语义检索</button></form>
+            <div id="personal-memory-list"></div><button id="personal-more" type="button" hidden>更多记录</button>
+            <details id="personal-memory-editor"><summary>新建或编辑个人记忆</summary>
+              <form id="personal-memory-form">
+                <label>分类<select name="category"><option>用户画像</option><option>偏好</option><option>人物</option><option>共同经历</option><option>当前事项</option><option>项目</option><option>承诺</option><option selected>资料</option></select></label>
+                <label>类型<select name="kind"><option>事实</option><option>偏好</option><option>人物</option><option>经历</option><option>事项</option><option>观察</option></select></label>
+                <label>主题<input name="title" maxlength="80" required></label>
+                <label>内容（建议每条120字以内）<textarea name="body" maxlength="1000" rows="4" required></textarea></label>
+                <label>人物或事项标识<input name="entity" maxlength="100" placeholder="明确名称，避免猜测指代"></label>
+                <label>标签<input name="tags" maxlength="200"></label>
+                <label>发生日期<input name="event_at" type="date"></label><label>生效日期<input name="valid_from" type="date"></label><label>失效日期<input name="valid_until" type="date"></label>
+                <label><input name="pinned" type="checkbox">作为少量重要背景常驻</label>
+                <p id="personal-memory-source"></p><button type="submit">保存为已确认</button><button id="personal-new" type="button">清空表单 / 新建</button>
+              </form>
+            </details>
+            <pre id="personal-memory-versions" hidden></pre>
+          </details>
+          <div class="section-title"><h2>已有的记忆</h2></div><div id="memory-list"></div><p class="footnote">这里展示部分内容，完整记忆和版本编辑仍可在电脑端管理。暂停学习不会删除已确认偏好。</p>
+        </section>
+
+        <section class="page control-page inner-page" id="page-inner" hidden>
+          <div class="eyebrow">BECOMING COCO</div>
+          <div class="section-title"><h1>Coco 的近况</h1><button id="refresh-inner">刷新 ↻</button></div>
+          <p class="intro">一点点形成自己的特点。<br>每一处变化，都能找到相处的依据。</p>
+          <p id="inner-status" class="inner-status" role="status">正在读取电脑上的状态…</p>
+          <article class="inner-focus"><span class="eyebrow">此刻的关注</span><p id="inner-focus"></p><div id="inner-emotion"></div></article>
+          <details class="interaction-card"><summary>真实任务与相处记录</summary><div id="inner-records"></div></details>
+          <div class="section-title"><h2>正在长成的样子</h2><span id="growth-count" class="footnote"></span></div>
+          <label class="inner-filter">筛选记录<select id="growth-filter"><option value="">全部</option><option value="active">已生效</option><option value="pending">待确认</option><option value="review">待复核</option><option value="archived">已停用</option><option value="rejected">已拒绝</option></select></label>
+          <div id="growth-list"></div>
+          <details class="interaction-card"><summary>成长设置与调用额度</summary>
+            <p>普通回复只读取已有特点。空闲整理会把经过过滤的相处节选交给当前聊天模型，消耗额度；每次最多接收两条候选。</p>
+            <form id="growth-options">
+              <label><input type="checkbox" name="enabled">启用成长与特点注入</label>
+              <label><input type="checkbox" name="automatic">允许后台整理（消耗模型额度）</label>
+              <label>积累多少轮后整理<input type="number" name="interval" min="25" max="100" required></label>
+              <label>每日最多调用次数<input type="number" name="daily_limit" min="1" max="4" required></label>
+              <button type="submit">保存成长设置</button><p id="growth-draft" hidden>有未保存的设置。</p>
+            </form>
+            <button id="growth-request" type="button">安排一次空闲整理</button>
+          </details>
+          <details class="interaction-card"><summary>功能说明 · 来源、费用与撤回</summary><p id="growth-help"></p></details>
+        </section>
+
+        <section class="page control-page" id="page-control" hidden>
+          <div class="eyebrow">YOUR DESKTOP, WITHIN REACH</div><h1>电脑控制</h1><p class="intro">把几件常用的事，放在手边。</p>
+          <article class="record-card"><div class="record-top"><span class="round-icon">●</span><span class="chip" id="record-state">未在录制</span></div><h2>全屏录制</h2><p id="record-description">录制电脑的全部显示器<br>画面保存到电脑，可在这里下载。</p><div class="button-row"><button class="primary" data-action="start_recording" id="start-recording">开始录屏 ↗</button><button class="danger" data-action="stop_recording" id="stop-recording">结束录屏 ■</button></div></article>
+          <div class="utility-grid"><button data-action="stop_speech"><span>◼</span>停止电脑播报</button><button data-action="abort" class="danger-text"><span>⊘</span>中断当前任务</button></div>
+          <div class="section-title"><h2>最近的录屏</h2><button id="refresh-files">刷新 ↻</button></div><div id="files" class="file-list"><p class="empty-note">录屏结束后，可以在这里下载。</p></div>
+          <p class="footnote">当前录屏只包含画面，不包含声音与鼠标指针。</p>
+        </section>
+
+        <section class="page connect-page" id="page-connect" hidden>
+          <div class="eyebrow">A CONNECTION YOU CONTROL</div><h1>我的连接</h1><p class="intro">手机和电脑，还是同一个 Coco。</p>
+          <div class="info-card"><div class="info-row"><span>电脑连接</span><strong id="detail-state">检查中</strong></div><div class="info-row"><span>手机应用</span><strong id="display-mode">浏览器中运行</strong></div><div class="info-row"><span>连接方式</span><strong>私有 HTTPS</strong></div></div>
+          <p class="explanation">在同一 Wi-Fi 或使用手机流量时，保持手机 Tailscale 已连接，即可使用。电脑关机或 Coco 退出后，控制会暂时离线。</p>
+          <button class="wide-button" data-page="learning">记忆与学习 <span>↗</span></button>
+          <button class="wide-button" data-page="inner">Coco 的成长与近况 <span>↗</span></button>
+          <details class="interaction-card" id="interaction-panel"><summary>相处偏好与回复反馈</summary><p>两端共用，保存后下一轮生效。</p><form id="interaction-form"><div id="interaction-fields"></div><button class="primary" type="submit">保存偏好</button></form><form id="feedback-form"><label for="feedback-category">最近的回应哪里不合适？</label><select id="feedback-category"><option>没接住前文</option><option>过度建议</option><option>语气不合适</option><option>重复表达</option><option>记错事情</option></select><label class="sr-only" for="feedback-note">补充反馈</label><input id="feedback-note" maxlength="500" placeholder="可补充具体说明"><button type="submit">记录反馈</button></form><div id="feedback-list"></div></details>
+          <button class="wide-button" data-action="new_session">开始新对话 <span>＋</span></button><button class="wide-button" id="install-secondary">安装到手机桌面 <span>↗</span></button><button class="wide-button danger-text" id="logout">解除这台手机的连接 <span>↗</span></button>
+          <p class="footnote">授权默认保留 30 天。也可随时在电脑设置中撤销全部手机授权。</p>
+        </section>
+      </section>
+    </main>
+    <nav class="bottom-nav" id="navigation" aria-label="主导航" hidden><button class="selected" data-page="chat"><span>◌</span>对话</button><button data-page="history"><span>◷</span>历史</button><button data-page="control"><span>▦</span>控制</button><button data-page="connect"><span>⌘</span>连接</button></nav>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="install-dialog">
+    <h2>把 Coco 放到桌面</h2>
+    <p id="install-help"></p>
+    <ol class="install-steps">
+      <li>使用 Chrome 的普通标签页打开当前网址。</li>
+      <li>点浏览器右上角 <strong>⋮</strong>，选择 <strong>添加到主屏幕</strong> 或 <strong>安装应用</strong>。</li>
+      <li>若出现“安装 / 创建快捷方式”，优先选 <strong>安装</strong>，再按系统提示确认。</li>
+    </ol>
+    <p id="install-status" class="install-status" role="status" aria-live="polite"></p>
+    <p class="install-note">若暂时没有安装选项，可在页面操作并停留一会儿后重试。若手机未提供完整应用安装支持，仍可从 Chrome 菜单添加桌面快捷方式；两者的打开形式由浏览器决定。</p>
+    <div class="install-actions"><button class="primary" id="install-native" hidden>安装 Coco</button><button id="check-install">重新检查</button><button id="close-dialog">关闭</button></div>
+  </dialog>
+</body>
+</html>
